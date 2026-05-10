@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dokumen Rahasia</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&family=Noto+Sans+SC:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f5ef;
+        --surface: #fffdf8;
+        --surface2: #f0ece2;
+        --accent: #8a8a2a;
+        --accent2: #6b6b1a;
+        --red: #c0392b;
+        --text: #1a1a1a;
+        --text-dim: #5a5a5a;
+        --gold: #b8a020;
+        --jade: #4a7a5a;
+        --ink: #1a1a1a;
+        --olive: #7a7a1a;
+        --olive-light: #c8c860;
+        --paper: #fffdf8;
+        --border: #1a1a1a;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Caveat", cursive;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      }
+
+      /* =================== SKETCHY BORDER UTILITY =================== */
+      #svg-filters {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+
+      .sketchy-box {
+        filter: url(#sketchy);
+      }
+      .sketchy-card {
+        filter: url(#sketchy-card);
+      }
+      .sketchy-btn {
+        filter: url(#sketchy-btn);
+      }
+
+      /* =================== PARTICLES =================== */
+      #particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .particle {
+        position: absolute;
+        border-radius: 50%;
+        animation: float linear infinite;
+        opacity: 0;
+      }
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      /* =================== GATE SCREEN =================== */
+      #gate {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background: var(--bg);
+      }
+
+      .gate-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 80% 60% at 50% 50%,
+          #f0ece2 0%,
+          var(--bg) 70%
+        );
+      }
+
+      .gate-content {
+        position: relative;
+        text-align: center;
+        z-index: 1;
+      }
+
+      .gate-decoration {
+        font-family: "Noto Serif SC", serif;
+        font-size: 5rem;
+        color: var(--olive);
+        opacity: 0.12;
+        position: absolute;
+        top: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        letter-spacing: 0.5rem;
+        pointer-events: none;
+      }
+
+      .gate-label {
+        font-family: "Caveat", cursive;
+        font-size: 1rem;
+        letter-spacing: 0.15rem;
+        color: var(--olive);
+        margin-bottom: 2rem;
+        animation: blink 2s ease-in-out infinite;
+        border: 2px solid var(--ink);
+        display: inline-block;
+        padding: 0.3rem 1.2rem;
+        transform: rotate(-1deg);
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .gate-question {
+        font-family: "Caveat", cursive;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 3rem;
+        animation: none;
+      }
+
+      .gate-subtitle {
+        font-family: "Noto Serif SC", serif;
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        margin-bottom: 3rem;
+        letter-spacing: 0.1rem;
+      }
+
+      .gate-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+      }
+
+      .btn-yes,
+      .btn-no {
+        padding: 0.8rem 2.5rem;
+        border: 2.5px solid var(--ink);
+        cursor: pointer;
+        font-family: "Caveat", cursive;
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: 0.1rem;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .btn-yes {
+        background: var(--ink);
+        color: var(--paper);
+        box-shadow: 3px 3px 0 var(--olive);
+      }
+      .btn-yes::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--olive);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+      .btn-yes:hover::before {
+        transform: translateX(0);
+      }
+      .btn-yes span {
+        position: relative;
+        z-index: 1;
+      }
+      .btn-yes:hover {
+        box-shadow: 5px 5px 0 var(--olive);
+      }
+
+      .btn-no {
+        background: transparent;
+        color: var(--text-dim);
+        border: 2px dashed #aaa;
+      }
+      .btn-no:hover {
+        color: var(--text);
+        border-color: var(--ink);
+        transform: translateX(5px);
+      }
+
+      .gate-corner {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        border-color: var(--ink);
+        border-style: solid;
+        opacity: 0.3;
+      }
+      .gate-corner.tl {
+        top: 2rem;
+        left: 2rem;
+        border-width: 2px 0 0 2px;
+      }
+      .gate-corner.tr {
+        top: 2rem;
+        right: 2rem;
+        border-width: 2px 2px 0 0;
+      }
+      .gate-corner.bl {
+        bottom: 2rem;
+        left: 2rem;
+        border-width: 0 0 2px 2px;
+      }
+      .gate-corner.br {
+        bottom: 2rem;
+        right: 2rem;
+        border-width: 0 2px 2px 0;
+      }
+
+      /* =================== WRONG SCREEN =================== */
+      #wrong-screen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 101;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      #wrong-screen .wrong-text {
+        font-family: "Caveat", cursive;
+        font-size: 1.3rem;
+        color: var(--red);
+        text-align: center;
+        letter-spacing: 0.05rem;
+        border: 2.5px solid var(--red);
+        padding: 1.5rem 2rem;
+        transform: rotate(-0.5deg);
+        max-width: 400px;
+        line-height: 1.8;
+      }
+      #wrong-screen .wrong-emoji {
+        font-size: 4rem;
+        animation: shake 0.5s ease infinite;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+      #wrong-screen button {
+        margin-top: 1rem;
+        padding: 0.7rem 2rem;
+        background: transparent;
+        color: var(--text);
+        border: 2.5px solid var(--ink);
+        cursor: pointer;
+        font-family: "Caveat", cursive;
+        font-size: 1.1rem;
+        box-shadow: 3px 3px 0 var(--olive);
+        transition: all 0.2s;
+      }
+      #wrong-screen button:hover {
+        box-shadow: 5px 5px 0 var(--olive);
+      }
+
+      /* =================== COUNTDOWN =================== */
+      #countdown {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 102;
+        flex-direction: column;
+      }
+
+      .countdown-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 60% at 50% 50%,
+          #ede8d5 0%,
+          var(--bg) 70%
+        );
+      }
+
+      .countdown-number {
+        font-family: "Caveat", cursive;
+        font-size: 15rem;
+        font-weight: 700;
+        color: var(--ink);
+        position: relative;
+        z-index: 1;
+        animation: countdown-pulse 1s ease-in-out;
+        line-height: 1;
+        /* hand-drawn underline effect */
+        text-decoration: none;
+      }
+
+      @keyframes countdown-pulse {
+        0% {
+          transform: scale(1.5);
+          opacity: 0;
+        }
+        30% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        70% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+      }
+
+      .countdown-label {
+        font-family: "Caveat", cursive;
+        font-size: 1.3rem;
+        letter-spacing: 0.2rem;
+        color: var(--text-dim);
+        position: relative;
+        z-index: 1;
+        margin-top: 1rem;
+      }
+
+      .countdown-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 2px solid rgba(26, 26, 26, 0.1);
+        animation: ring-expand 1s ease-out;
+      }
+      @keyframes ring-expand {
+        0% {
+          transform: scale(0);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+
+      /* =================== ROBOT CHARACTER =================== */
+      #robot-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(248, 245, 239, 0.85);
+        display: none;
+        align-items: flex-end;
+        justify-content: flex-start;
+        z-index: 103;
+        padding: 2rem;
+        backdrop-filter: blur(2px);
+      }
+
+      .robot-container {
+        display: flex;
+        align-items: flex-end;
+        gap: 1.5rem;
+        max-width: 600px;
+        animation: robot-enter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes robot-enter {
+        0% {
+          transform: translateY(100px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .robot-pixel {
+        width: 120px;
+        min-width: 120px;
+        image-rendering: pixelated;
+      }
+
+      .robot-canvas {
+        width: 120px;
+        height: 150px;
+        image-rendering: pixelated;
+      }
+
+      .robot-speech {
+        background: var(--paper);
+        border: 2.5px solid var(--ink);
+        padding: 1.5rem;
+        position: relative;
+        flex: 1;
+        box-shadow: 4px 4px 0 var(--olive);
+        transform: rotate(0.5deg);
+      }
+
+      .robot-speech::before {
+        content: "";
+        position: absolute;
+        left: -14px;
+        bottom: 30px;
+        border: 13px solid transparent;
+        border-right-color: var(--ink);
+      }
+      .robot-speech::after {
+        content: "";
+        position: absolute;
+        left: -10px;
+        bottom: 32px;
+        border: 11px solid transparent;
+        border-right-color: var(--paper);
+      }
+
+      .robot-name {
+        font-family: "Caveat", cursive;
+        font-size: 0.85rem;
+        color: var(--olive);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.1rem;
+      }
+
+      .robot-text {
+        font-family: "Caveat", cursive;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: var(--text);
+      }
+
+      .robot-controls {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        justify-content: flex-end;
+      }
+
+      .robot-btn {
+        padding: 0.4rem 1rem;
+        border: 2px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        font-family: "Caveat", cursive;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        box-shadow: 2px 2px 0 var(--olive);
+      }
+      .robot-btn:hover {
+        background: var(--olive-light);
+        box-shadow: 3px 3px 0 var(--olive);
+      }
+      .robot-btn.close-btn {
+        border-color: var(--red);
+        color: var(--red);
+        box-shadow: 2px 2px 0 rgba(192, 57, 43, 0.3);
+      }
+      .robot-btn.close-btn:hover {
+        background: rgba(192, 57, 43, 0.08);
+      }
+
+      .eye-blink {
+        animation: blink-eye 4s ease-in-out infinite;
+      }
+      @keyframes blink-eye {
+        0%,
+        90%,
+        100% {
+          transform: scaleY(1);
+        }
+        95% {
+          transform: scaleY(0.1);
+        }
+      }
+
+      .robot-idle {
+        animation: robot-idle 2s ease-in-out infinite;
+      }
+      @keyframes robot-idle {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+
+      /* =================== MAIN APP =================== */
+      #main-app {
+        display: none;
+        min-height: 100vh;
+        position: relative;
+        z-index: 1;
+      }
+
+      .app-header {
+        text-align: center;
+        padding: 4rem 2rem 2rem;
+        position: relative;
+      }
+
+      .header-chinese {
+        font-family: "Noto Serif SC", serif;
+        font-size: 4rem;
+        color: var(--olive);
+        opacity: 0.2;
+        position: absolute;
+        top: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        pointer-events: none;
+        letter-spacing: 0.8rem;
+      }
+
+      .header-badge {
+        font-family: "Caveat", cursive;
+        font-size: 1.05rem;
+        letter-spacing: 0.2rem;
+        color: var(--ink);
+        margin-bottom: 1rem;
+        display: inline-block;
+        padding: 0.3rem 1.2rem;
+        border: 2.5px solid var(--ink);
+        transform: rotate(-0.8deg);
+        background: var(--paper);
+      }
+
+      .header-title {
+        font-family: "Caveat", cursive;
+        font-size: clamp(2.5rem, 6vw, 4.5rem);
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.05rem;
+      }
+
+      .header-subtitle {
+        font-family: "Noto Serif SC", serif;
+        font-size: 1.1rem;
+        color: var(--olive);
+        letter-spacing: 0.3rem;
+      }
+
+      .header-divider {
+        width: 100px;
+        height: 3px;
+        background: var(--olive);
+        margin: 1.5rem auto;
+        border-radius: 2px;
+        opacity: 0.6;
+        /* wavy underline feel */
+        transform: rotate(-0.5deg);
+      }
+
+      /* =================== POEM GRID =================== */
+      .poems-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.5rem;
+        padding: 2rem 3rem 5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .poem-card {
+        background: var(--paper);
+        border: 2.5px solid var(--ink);
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        position: relative;
+        overflow: visible;
+        /* slight tilt for handmade feel */
+        animation: card-appear 0.4s ease both;
+      }
+      .poem-card:nth-child(odd) {
+        transform: rotate(-0.4deg);
+      }
+      .poem-card:nth-child(even) {
+        transform: rotate(0.3deg);
+      }
+
+      @keyframes card-appear {
+        from {
+          opacity: 0;
+          transform: translateY(20px) rotate(-0.4deg);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .poem-card:hover {
+        transform: translateY(-6px) rotate(0deg) !important;
+        box-shadow: 5px 5px 0 var(--olive);
+        border-color: var(--ink);
+      }
+
+      .card-number {
+        font-family: "Caveat", cursive;
+        font-size: 0.9rem;
+        letter-spacing: 0.1rem;
+        color: var(--text-dim);
+        margin-bottom: 0.6rem;
+      }
+
+      .card-chinese-num {
+        font-family: "Noto Serif SC", serif;
+        font-size: 2.5rem;
+        color: var(--olive);
+        position: absolute;
+        top: 0.8rem;
+        right: 1rem;
+        font-weight: 600;
+        line-height: 1;
+        pointer-events: none;
+        opacity: 0.7;
+      }
+
+      .card-title {
+        font-family: "Caveat", cursive;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 0.6rem;
+        line-height: 1.35;
+        padding-right: 2.5rem;
+      }
+
+      .card-preview {
+        font-family: "Caveat", cursive;
+        font-size: 0.95rem;
+        color: var(--text-dim);
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1.2rem;
+        padding-top: 0.8rem;
+        border-top: 1.5px dashed rgba(26, 26, 26, 0.25);
+      }
+
+      .card-read {
+        font-family: "Caveat", cursive;
+        font-size: 0.95rem;
+        color: var(--ink);
+        letter-spacing: 0.05rem;
+      }
+
+      .card-arrow {
+        width: 26px;
+        height: 26px;
+        border: 2px solid var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s;
+        background: transparent;
+      }
+      .poem-card:hover .card-arrow {
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      .poem-card:hover .card-arrow svg {
+        stroke: var(--paper);
+      }
+      .card-arrow svg {
+        stroke: var(--ink);
+        transition: stroke 0.25s;
+      }
+
+      /* =================== BOOK MODAL =================== */
+      #book-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(248, 245, 239, 0.92);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        z-index: 200;
+        padding: 2rem;
+        backdrop-filter: blur(4px);
+        overflow-y: auto;
+      }
+
+      .book-wrapper {
+        width: 100%;
+        max-width: 900px;
+        animation: book-open 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        margin: auto;
+        padding: 2rem 0;
+      }
+
+      @keyframes book-open {
+        0% {
+          transform: scale(0.85) rotate(-1deg);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+      }
+
+      .book {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #fffef9;
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--olive);
+        position: relative;
+        min-height: 500px;
+      }
+
+      .book::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--ink);
+        z-index: 10;
+      }
+
+      .book-left {
+        background: #fffef9;
+        padding: 3rem 2.5rem 3rem 3rem;
+        position: relative;
+      }
+
+      .book-right {
+        background: #fffef9;
+        padding: 3rem 3rem 3rem 2.5rem;
+        position: relative;
+      }
+
+      .page-lang {
+        font-family: "Caveat", cursive;
+        font-size: 0.9rem;
+        letter-spacing: 0.15rem;
+        color: var(--olive);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+      }
+      .page-lang::after {
+        content: "";
+        flex: 1;
+        height: 1.5px;
+        background: var(--olive);
+        opacity: 0.5;
+      }
+
+      .book-poem-title {
+        font-family: "Caveat", cursive;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+      }
+
+      .book-poem-title-cn {
+        font-family: "Noto Serif SC", serif;
+        font-size: 1.2rem;
+        color: var(--ink);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        font-weight: 600;
+      }
+
+      .book-poem-text {
+        font-family: "Caveat", cursive;
+        font-size: 1rem;
+        line-height: 2;
+        color: var(--ink);
+        white-space: pre-line;
+      }
+
+      .book-poem-text-cn {
+        font-family: "Noto Serif SC", serif;
+        font-size: 0.9rem;
+        line-height: 2.2;
+        color: var(--ink);
+        white-space: pre-line;
+        font-weight: 300;
+      }
+
+      .page-number {
+        position: absolute;
+        bottom: 1.5rem;
+        font-family: "Caveat", cursive;
+        font-size: 0.9rem;
+        color: var(--olive);
+        letter-spacing: 0.1rem;
+      }
+      .book-left .page-number {
+        left: 3rem;
+      }
+      .book-right .page-number {
+        right: 3rem;
+      }
+
+      .book-close {
+        position: absolute;
+        top: -1rem;
+        right: -1rem;
+        width: 38px;
+        height: 38px;
+        background: var(--ink);
+        border: none;
+        color: var(--paper);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Caveat", cursive;
+        font-size: 1.1rem;
+        z-index: 300;
+        transition: all 0.2s;
+        box-shadow: 3px 3px 0 var(--olive);
+      }
+      .book-close:hover {
+        background: var(--red);
+        box-shadow: 3px 3px 0 rgba(192, 57, 43, 0.4);
+      }
+
+      .page-ornament {
+        text-align: center;
+        color: var(--olive);
+        font-size: 1.2rem;
+        margin: 0.8rem 0;
+        opacity: 0.5;
+      }
+
+      /* =================== FLOATING ELEMENTS =================== */
+      .floating-kanji {
+        position: fixed;
+        font-family: "Noto Serif SC", serif;
+        color: var(--olive);
+        font-size: 8rem;
+        pointer-events: none;
+        z-index: 0;
+        animation: kanji-float 20s ease-in-out infinite;
+        opacity: 0.07;
+      }
+      @keyframes kanji-float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-30px) rotate(5deg);
+        }
+      }
+
+      /* =================== TRANSITION OVERLAY =================== */
+      #transition {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 150;
+        display: none;
+        animation: fade-out 0.8s ease forwards;
+      }
+      @keyframes fade-out {
+        0% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+
+      /* particles override for light theme */
+      #particles {
+        opacity: 0.3;
+      }
+
+      /* Responsive */
+      @media (max-width: 700px) {
+        .book {
+          grid-template-columns: 1fr;
+        }
+        .book::before {
+          display: none;
+        }
+        .book-left {
+          border-bottom: 3px solid var(--olive);
+        }
+        .poems-grid {
+          padding: 1rem 1rem 4rem;
+        }
+        .gate-question {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SVG FILTER BANK for sketchy/hand-drawn borders -->
+    <svg id="svg-filters" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- gentle wobble for badges, speech bubbles, book modal -->
+        <filter id="sketchy" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="turbulence"
+            baseFrequency="0.035"
+            numOctaves="3"
+            seed="2"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="2.5"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <!-- medium wobble for poem cards -->
+        <filter id="sketchy-card" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="turbulence"
+            baseFrequency="0.04"
+            numOctaves="4"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="3"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <!-- subtle wobble for buttons -->
+        <filter id="sketchy-btn" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="turbulence"
+            baseFrequency="0.05"
+            numOctaves="3"
+            seed="13"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- PARTICLES -->
+    <canvas id="particles"></canvas>
+
+    <!-- FLOATING KANJI -->
+    <div class="floating-kanji" style="top: 10%; left: 5%; animation-delay: 0s">
+      诗
+    </div>
+    <div
+      class="floating-kanji"
+      style="top: 60%; right: 5%; animation-delay: 7s; font-size: 6rem"
+    >
+      心
+    </div>
+    <div
+      class="floating-kanji"
+      style="bottom: 15%; left: 15%; animation-delay: 14s; font-size: 5rem"
+    >
+      情
+    </div>
+
+    <!-- GATE SCREEN -->
+    <div id="gate">
+      <div class="gate-bg"></div>
+      <div class="gate-corner tl"></div>
+      <div class="gate-corner tr"></div>
+      <div class="gate-corner bl"></div>
+      <div class="gate-corner br"></div>
+      <div class="gate-content">
+        <div class="gate-decoration">陈</div>
+        <div class="gate-label sketchy-box">⬡ Verifikasi Identitas ⬡</div>
+        <div class="gate-question">are you chen jin ping?</div>
+        <div class="gate-subtitle">你是陈金萍吗？</div>
+        <div class="gate-buttons">
+          <button class="btn-yes sketchy-btn" onclick="handleYes()">
+            <span>Yes</span>
+          </button>
+          <button class="btn-no sketchy-btn" onclick="handleNo()">No</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WRONG SCREEN -->
+    <div id="wrong-screen" style="display: none">
+      <div class="wrong-emoji">🚫</div>
+      <div class="wrong-text">
+        Maaf, situs ini hanya untuk Chen Jin Ping.<br />你没有权限访问此网站。<br /><br /><small
+          style="color: #555"
+          >( Akses ditolak / Access Denied )</small
+        >
+      </div>
+      <button
+        onclick="
+          document.getElementById('wrong-screen').style.display = 'none';
+          document.getElementById('gate').style.display = 'flex';
+        "
+      >
+        Kembali / 返回
+      </button>
+    </div>
+
+    <!-- COUNTDOWN -->
+    <div id="countdown">
+      <div class="countdown-bg"></div>
+      <div
+        id="countdown-ring"
+        class="countdown-ring"
+        style="width: 300px; height: 300px"
+      ></div>
+      <div id="countdown-num" class="countdown-number">5</div>
+      <div class="countdown-label">Loading your world...</div>
+    </div>
+
+    <!-- ROBOT OVERLAY -->
+    <div id="robot-overlay">
+      <div class="robot-container">
+        <div class="robot-pixel robot-idle">
+          <svg
+            class="robot-canvas"
+            viewBox="0 0 60 75"
+            xmlns="http://www.w3.org/2000/svg"
+            style="image-rendering: pixelated"
+          >
+            <!-- Antenna -->
+            <rect x="27" y="0" width="6" height="3" fill="#7a7a1a" />
+            <rect x="29" y="3" width="2" height="5" fill="#5a5a5a" />
+            <!-- Head -->
+            <rect x="12" y="8" width="36" height="26" fill="#1a1a1a" rx="2" />
+            <rect x="14" y="10" width="32" height="22" fill="#2a2a2a" />
+            <!-- Eyes -->
+            <g class="eye-blink">
+              <rect x="18" y="16" width="10" height="8" fill="#c8c860" rx="1" />
+              <rect x="20" y="18" width="6" height="4" fill="#8a8a20" rx="1" />
+              <rect x="21" y="19" width="2" height="2" fill="#fffff0" />
+            </g>
+            <g class="eye-blink" style="animation-delay: 0.5s">
+              <rect x="32" y="16" width="10" height="8" fill="#c8c860" rx="1" />
+              <rect x="34" y="18" width="6" height="4" fill="#8a8a20" rx="1" />
+              <rect x="35" y="19" width="2" height="2" fill="#fffff0" />
+            </g>
+            <!-- Mouth -->
+            <rect x="20" y="28" width="20" height="4" fill="#3a3a3a" rx="1" />
+            <rect x="22" y="29" width="4" height="2" fill="#c8c860" />
+            <rect x="27" y="29" width="4" height="2" fill="#c8c860" />
+            <rect x="32" y="29" width="4" height="2" fill="#c8c860" />
+            <!-- Neck -->
+            <rect x="25" y="34" width="10" height="5" fill="#1a1a1a" />
+            <!-- Body -->
+            <rect x="8" y="39" width="44" height="26" fill="#1a1a1a" rx="2" />
+            <rect x="10" y="41" width="40" height="22" fill="#2a2a2a" rx="1" />
+            <!-- Chest decoration -->
+            <rect x="20" y="46" width="20" height="10" fill="#1a1a1a" rx="1" />
+            <rect x="22" y="48" width="4" height="2" fill="#c8c860" />
+            <rect x="28" y="48" width="4" height="2" fill="#c8c860" />
+            <rect x="34" y="48" width="4" height="2" fill="#c8c860" />
+            <rect
+              x="22"
+              y="52"
+              width="16"
+              height="2"
+              fill="#8a8a2a"
+              opacity="0.6"
+            />
+            <!-- Left arm -->
+            <rect x="0" y="40" width="8" height="20" fill="#1a1a1a" rx="2" />
+            <rect x="0" y="58" width="8" height="6" fill="#7a7a1a" rx="1" />
+            <!-- Right arm -->
+            <rect x="52" y="40" width="8" height="20" fill="#1a1a1a" rx="2" />
+            <rect x="52" y="58" width="8" height="6" fill="#7a7a1a" rx="1" />
+            <!-- Legs -->
+            <rect x="14" y="65" width="12" height="10" fill="#1a1a1a" rx="1" />
+            <rect x="34" y="65" width="12" height="10" fill="#1a1a1a" rx="1" />
+            <rect x="12" y="72" width="16" height="3" fill="#2a2a2a" rx="1" />
+            <rect x="32" y="72" width="16" height="3" fill="#2a2a2a" rx="1" />
+          </svg>
+        </div>
+        <div class="robot-speech sketchy-box">
+          <div class="robot-name">⬡ 罗希德的助手 ⬡</div>
+          <div id="robot-text" class="robot-text"></div>
+          <div class="robot-controls" id="robot-controls">
+            <button class="robot-btn" onclick="nextRobotMsg()">继续 →</button>
+            <button class="robot-btn close-btn" onclick="closeRobot()">
+              ✕ 关闭
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSITION -->
+    <div id="transition"></div>
+
+    <!-- MAIN APP -->
+    <div id="main-app">
+      <div class="app-header">
+        <div class="header-chinese">诗集</div>
+        <div class="header-badge sketchy-box">✦ 秘密诗集 ✦</div>
+        <h1 class="header-title">Untuk Chen Jin Ping</h1>
+        <div class="header-subtitle">写给陈金萍的诗</div>
+        <div class="header-divider"></div>
+      </div>
+
+      <div class="poems-grid" id="poems-grid"></div>
+    </div>
+
+    <!-- BOOK MODAL -->
+    <div id="book-modal" onclick="closeBook(event)">
+      <div class="book-wrapper">
+        <div class="book sketchy-box" id="book-content">
+          <button class="book-close" onclick="closeBookBtn()">✕</button>
+          <div class="book-left">
+            <div class="page-lang">Bahasa Indonesia</div>
+            <div id="book-title-id" class="book-poem-title"></div>
+            <div class="page-ornament">◈</div>
+            <div id="book-text-id" class="book-poem-text"></div>
+            <div class="page-number" id="page-left"></div>
+          </div>
+          <div class="book-right">
+            <div class="page-lang">中文</div>
+            <div id="book-title-cn" class="book-poem-title-cn"></div>
+            <div class="page-ornament">◈</div>
+            <div id="book-text-cn" class="book-poem-text-cn"></div>
+            <div class="page-number" id="page-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ====================== POEMS DATA ======================
+      const CHINESE_NUMERALS = [
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六",
+        "七",
+        "八",
+        "九",
+        "十",
+        "十一",
+        "十二",
+      ];
+
+      const poems = [
+        {
+          num: 1,
+          titleID: "Untuk Chen Jin Ping",
+          titleCN: "给陈金萍",
+          textID: `Kita belum pernah bertemu,
+belum pernah duduk di tempat yang sama,
+belum pernah berjalan berdampingan
+di bawah langit yang nyata.
+Namun anehnya,
+aku merasa mengenalmu begitu dekat.
+
+Jarak memisahkan dua dunia,
+dua kehidupan yang berbeda arah.
+Hanya layar dan kata-kata
+yang menjadi tempat kita saling mengenal.
+Tapi dari semua itu,
+lahirlah sebuah persahabatan sederhana
+yang sulit dijelaskan.
+
+Chen Jin Ping,
+meski aku tak pernah melihatmu secara langsung,
+namamu tetap terasa hangat di hati.
+Kadang aku berpikir,
+betapa lucunya dunia mempertemukan dua orang asing
+lalu membuat mereka saling peduli.
+
+Mungkin kita tak pernah berjabat tangan,
+tak pernah berbagi senja di kota yang sama,
+namun cerita dan perhatian kecilmu
+sudah cukup membuat jarak terasa lebih dekat.
+
+Jika suatu hari waktu membuat kita menjauh,
+aku harap kenangan ini tetap tinggal.
+Karena tak semua persahabatan
+harus dimulai dengan pertemuan nyata.
+Ada yang tumbuh hanya lewat pesan,
+lalu menetap lama di dalam hati.
+
+Untukmu, Chen Jin Ping,
+terima kasih sudah hadir
+meski hanya lewat kata-kata.
+Jarak mungkin membuat kita tak bisa bertemu,
+tetapi persahabatan ini tetap nyata bagiku.`,
+          textCN: `我们从未相见，
+从未坐在同一个地方，
+从未肩并肩地走在
+真实天空下。
+然而奇怪的是，
+我感觉与你如此熟悉。
+
+距离隔开了两个世界，
+两种截然不同方向的生活。
+只有屏幕和文字
+成为我们相互认识的地方。
+但从这一切中，
+诞生了一段简单的友情
+难以言说。
+
+陈金萍，
+虽然我从未亲眼见过你，
+你的名字在心中依然温暖。
+有时我想，
+这个世界多么有趣
+让两个陌生人相遇
+然后让他们互相关心。
+
+也许我们从未握过手，
+从未在同一座城市分享夕阳，
+但你的故事和小小的关怀
+已足以让距离感觉更近。
+
+如果有一天时间让我们疏远，
+我希望这些记忆能够留存。
+因为不是所有的友情
+都必须从真实的相遇开始。
+有些只通过消息生长，
+然后在心中长久地停留。
+
+给你，陈金萍，
+谢谢你的出现
+即使只是通过文字。
+距离也许让我们无法相见，
+但这份友情对我来说依然真实。`,
+        },
+        {
+          num: 2,
+          titleID: "Untuk Chen Jin Ping",
+          titleCN: "给陈金萍",
+          textID: `Aku tak pernah melihat wajahmu secara langsung,
+tak pernah mendengar suaramu tanpa perantara,
+bahkan kita dipisahkan oleh tempat
+yang mungkin terlalu jauh untuk dijangkau.
+Namun entah kenapa,
+namamu terasa dekat di pikiranku.
+
+Kita dipertemukan bukan oleh jalan yang sama,
+melainkan oleh kata-kata sederhana
+yang perlahan berubah menjadi cerita.
+Dari pesan singkat,
+dari tawa kecil di balik layar,
+hingga akhirnya aku sadar
+bahwa persahabatan bisa lahir tanpa tatap muka.
+
+Chen Jin Ping,
+jarak membuat kita seperti dua bintang
+yang bersinar di langit berbeda.
+Tak saling menyentuh,
+namun tetap bisa saling melihat
+dan saling menguatkan dari kejauhan.
+
+Kadang aku iri pada mereka
+yang bisa bertemu dengan sahabatnya kapan saja.
+Sedangkan kita hanya bisa menitipkan rindu
+melalui tulisan dan waktu yang tak selalu sama.
+Tetapi mungkin justru itu
+yang membuat persahabatan ini terasa istimewa.
+
+Karena tidak semua orang mampu bertahan
+dalam hubungan yang hanya dijaga oleh kepercayaan,
+perhatian kecil,
+dan keinginan untuk tetap saling ada.
+
+Jika nanti waktu membuat semuanya berubah,
+aku hanya ingin kau tahu satu hal:
+meski kita belum pernah bertemu,
+kau pernah menjadi bagian indah
+dalam hidup seseorang di tempat yang jauh ini.`,
+          textCN: `我从未亲眼见过你的脸，
+从未直接听过你的声音，
+我们甚至被隔在两个地方
+也许太远难以抵达。
+然而不知为何，
+你的名字在我的脑海中感觉很近。
+
+我们的相遇并非走同一条路，
+而是通过简单的文字
+慢慢变成了故事。
+从一条短消息，
+从屏幕背后的一声轻笑，
+直到我终于意识到
+友情可以在不见面的情况下诞生。
+
+陈金萍，
+距离让我们像两颗星星
+在不同的天空闪耀。
+彼此不接触，
+但依然可以互相看见
+从远处互相给予力量。
+
+有时我羡慕那些
+可以随时见到朋友的人。
+而我们只能把思念寄托
+在文字和时差之间。
+但也许正是这样
+才让这份友情显得特别。
+
+因为不是所有人都能坚持
+在一段只靠信任维系的关系中，
+小小的关怀，
+以及想要彼此陪伴的心愿。
+
+如果以后时间让一切改变，
+我只想让你知道一件事：
+尽管我们从未相见，
+你曾经是
+这个遥远地方某个人美好生活的一部分。`,
+        },
+        {
+          num: 3,
+          titleID: "Keinginan untuk Bertemu",
+          titleCN: "想见你",
+          textID: `Aku sering membayangkan,
+bagaimana rasanya bertemu denganmu untuk pertama kali.
+Bukan lagi lewat layar dan tulisan,
+tetapi benar-benar berdiri di hadapanmu
+dalam dunia yang nyata.
+
+Selama ini kita hanya dipertemukan
+oleh pesan-pesan sederhana,
+oleh cerita kecil yang saling kita kirim
+di antara jarak yang begitu jauh.
+Namun semakin waktu berjalan,
+semakin tumbuh keinginanku
+untuk melihatmu secara langsung.
+
+Chen Jin Ping,
+aku ingin tahu bagaimana tawamu terdengar tanpa perantara,
+bagaimana caramu berbicara,
+dan bagaimana dunia terlihat dari matamu.
+Karena selama ini,
+aku hanya mengenalmu lewat kata-kata
+yang selalu berhasil membuat hari terasa lebih hangat.
+
+Kadang aku berpikir,
+apakah suatu hari nanti
+takdir akan benar-benar mempertemukan kita?
+Mungkin di sebuah kota yang asing,
+atau di tempat sederhana
+yang nantinya akan menjadi kenangan paling berharga.
+
+Aku tahu jarak masih begitu panjang,
+dan dunia terlalu luas untuk ditebak.
+Tetapi di dalam hati kecilku,
+selalu ada harapan sederhana:
+semoga suatu saat nanti
+aku bisa mengatakan "akhirnya kita bertemu"
+langsung di depanmu.
+
+Untuk sekarang,
+biarlah rindu ini tetap hidup
+di antara malam dan percakapan kita.
+Sampai waktu menentukan
+apakah keinginan ini
+akan menjadi kenyataan.`,
+          textCN: `我经常想象，
+第一次见到你会是什么感觉。
+不再是通过屏幕和文字，
+而是真正站在你面前
+在真实的世界里。
+
+这段时间我们只是通过
+简单的消息相遇，
+通过我们互相发送的小故事
+跨越如此遥远的距离。
+但随着时间的推移，
+我想亲眼见到你的愿望
+也在不断增长。
+
+陈金萍，
+我想知道你的笑声不经过中介是什么样的，
+你说话的方式，
+以及从你的眼中看到的世界是什么样的。
+因为到目前为止，
+我只通过文字认识你
+那些总是让一天感觉更温暖的文字。
+
+有时我想，
+也许有一天
+命运真的会让我们相遇？
+也许在一座陌生的城市，
+或者在一个简单的地方
+那将会成为最珍贵的记忆。
+
+我知道距离还是那么遥远，
+世界太大难以预料。
+但在我的小小内心深处，
+始终有一个简单的愿望：
+希望有一天
+我能在你面前说"我们终于见面了"。
+
+现在，
+就让这份思念继续在
+我们的夜晚和对话之间活着。
+直到时间决定
+这个愿望
+是否会成真。`,
+        },
+        {
+          num: 4,
+          titleID: "Ingin Bertemu",
+          titleCN: "渴望相遇",
+          textID: `Awalnya aku tak pernah berpikir
+bahwa seseorang yang belum pernah kutemui
+bisa menjadi begitu berarti.
+Kita hanya dipisahkan oleh layar,
+oleh jarak yang bahkan tak bisa kuhitung dengan langkah.
+Namun semakin lama mengenalmu,
+semakin besar keinginanku untuk bertemu.
+
+Aku ingin melihatmu bukan sekadar lewat bayangan foto,
+ingin mendengar suaramu tanpa gangguan jaringan,
+ingin merasakan momen sederhana
+di mana kita bisa berbicara tanpa batas waktu.
+
+Chen Jin Ping,
+kadang aku membayangkan pertemuan itu.
+Mungkin aku akan gugup,
+mungkin juga diam karena tak percaya
+bahwa seseorang yang selama ini hanya ada di layar
+akhirnya benar-benar ada di depanku.
+
+Aku ingin berjalan bersamamu,
+menceritakan banyak hal yang selama ini
+hanya bisa dikirim lewat pesan.
+Tentang hari-hari yang berat,
+tentang tawa kecil yang pernah kita bagi,
+dan tentang bagaimana jarak
+diam-diam membuatku menghargaimu lebih dalam.
+
+Entah kapan hari itu akan datang.
+Mungkin masih lama,
+mungkin hanya akan menjadi harapan yang tersimpan.
+Tetapi satu hal yang pasti,
+aku pernah berharap dengan sungguh-sungguh
+untuk bisa bertemu denganmu,
+meski dunia menempatkan kita begitu jauh.`,
+          textCN: `一开始我从没想过
+一个从未见过面的人
+能变得如此重要。
+我们只被屏幕隔开，
+被那段甚至无法用脚步丈量的距离隔开。
+但随着越来越了解你，
+我想见你的愿望也越来越强烈。
+
+我想见到你，不只是通过照片的影子，
+想听到你的声音不受网络干扰，
+想感受那些简单的时刻
+我们可以不限时地交谈。
+
+陈金萍，
+有时我想象那次相遇。
+也许我会很紧张，
+也许会沉默，因为难以相信
+那个一直存在于屏幕上的人
+终于真实地出现在我面前。
+
+我想和你一起走，
+讲述很多以前
+只能通过消息传递的事情。
+关于那些沉重的日子，
+关于我们曾经分享的小笑声，
+以及距离如何
+悄悄地让我更加珍视你。
+
+不知道那一天什么时候会来。
+也许还很久，
+也许只会成为一个收藏的愿望。
+但有一件事是肯定的，
+我曾经真诚地希望
+能与你见面，
+即使世界把我们放得如此遥远。`,
+        },
+        {
+          num: 5,
+          titleID: "Harapan Sederhana",
+          titleCN: "简单的希望",
+          textID: `Di antara banyak orang yang hadir dalam hidupku,
+anehnya justru kau yang belum pernah kutemui
+menjadi seseorang yang paling ingin kutatap secara nyata.
+
+Selama ini kita hanya berbagi cerita
+melalui layar yang dingin,
+melalui pesan-pesan singkat
+yang kadang sederhana,
+namun selalu berhasil menetap lama di pikiranku.
+
+Chen Jin Ping,
+aku ingin suatu hari nanti
+jarak ini berhenti menjadi penghalang.
+Aku ingin melihat senyummu secara langsung,
+bukan sekadar membayangkannya sendiri.
+Ingin mendengar suaramu tanpa jeda,
+tanpa jaringan,
+tanpa perpisahan setelah layar ditutup.
+
+Kadang aku membayangkan hari itu datang begitu saja.
+Aku melihatmu dari kejauhan,
+lalu sadar bahwa orang yang selama ini
+hanya hidup di dalam pesan dan kenangan
+akhirnya benar-benar ada di hadapanku.
+
+Mungkin terdengar berlebihan,
+tetapi keinginan untuk bertemu denganmu
+selalu tumbuh sedikit demi sedikit
+setiap kali kita berbicara.
+
+Aku tidak tahu kapan itu akan terjadi.
+Dunia terlalu luas
+dan waktu sering berjalan sesukanya.
+Namun jika semesta memang baik,
+aku berharap suatu hari nanti
+ia akan membawa langkah kita
+ke tempat yang sama.
+
+Dan saat hari itu tiba,
+aku hanya ingin tersenyum lalu berkata,
+"jadi, ini Chen Jin Ping
+yang selama ini selalu ada di pikiranku."`,
+          textCN: `在我生命中出现的许多人当中，
+奇怪的是，正是那个我从未见过的你
+成了我最想亲眼见到的人。
+
+这段时间我们只是通过
+冰冷的屏幕分享故事，
+通过那些简短的消息
+有时很简单，
+但总能在我脑海中停留很久。
+
+陈金萍，
+我希望有一天
+这段距离能停止成为障碍。
+我想直接看到你的微笑，
+而不只是自己去想象它。
+想听到你的声音没有停顿，
+没有网络，
+没有关掉屏幕后的分离。
+
+有时我想象那一天就这样到来。
+我从远处看到你，
+然后意识到那个一直只活在
+消息和记忆中的人
+终于真实地出现在我面前。
+
+也许听起来有些夸张，
+但想见你的愿望
+总是每次我们交谈时
+一点一点地增长。
+
+我不知道那会是什么时候。
+世界太大
+而时间经常随心所欲地流逝。
+但如果宇宙是好的，
+我希望有一天
+它会把我们的脚步
+带到同一个地方。
+
+当那一天来临，
+我只想微笑然后说：
+"所以，这就是陈金萍，
+那个一直在我心中的人。"`,
+        },
+        {
+          num: 6,
+          titleID: "Cahaya di Saat Redup",
+          titleCN: "黑暗中的光",
+          textID: `Sebelum mengenalmu,
+hari-hariku terasa biasa saja.
+Semuanya berjalan tanpa arah,
+seperti langit yang kehilangan warna
+dan hati yang perlahan lelah dengan keadaan.
+
+Lalu kau datang,
+bukan dengan hal besar,
+hanya lewat pesan-pesan sederhana
+dan perhatian kecil yang mungkin tak kau sadari.
+Namun anehnya,
+itu cukup untuk membuatku kembali merasa hidup.
+
+Chen Jin Ping,
+semenjak mengenalmu
+semangatku perlahan kembali.
+Aku mulai menunggu hari esok,
+mulai tersenyum karena hal-hal kecil,
+dan mulai percaya
+bahwa masih ada seseorang
+yang bisa membuat dunia terasa lebih hangat.
+
+Kadang hanya percakapan singkat denganmu
+sudah mampu memperbaiki hariku yang berantakan.
+Seolah lelah yang kupendam
+menjadi sedikit lebih ringan
+setiap kali namamu muncul di layar.
+
+Aku tak tahu apakah kau menyadarinya atau tidak,
+tetapi kehadiranmu
+membawa sesuatu yang dulu sempat hilang dariku:
+semangat untuk menjalani hidup lagi.
+
+Mungkin bagi orang lain ini terdengar sederhana,
+namun bagiku,
+kau adalah alasan kecil
+yang membuat hati ini kembali kuat.
+
+Terima kasih, Chen Jin Ping,
+karena tanpa sadar
+kau telah menjadi cahaya
+di saat hidupku terasa redup.`,
+          textCN: `在认识你之前，
+我的每一天都感觉普通。
+一切都漫无目的地进行，
+就像失去了色彩的天空
+和那颗渐渐疲惫于现状的心。
+
+然后你来了，
+不是带着什么大事，
+只是通过简单的消息
+和你也许没有意识到的小小关怀。
+然而奇怪的是，
+那已足以让我重新感受到生命。
+
+陈金萍，
+自从认识你以来
+我的热情慢慢回来了。
+我开始期待明天，
+开始为小事而微笑，
+并开始相信
+还有某个人
+能让这个世界感觉更温暖。
+
+有时只是和你短暂地聊天
+就能修复我乱成一团的一天。
+就好像我积压的疲惫
+变得轻松了一点
+每次你的名字出现在屏幕上。
+
+我不知道你是否意识到了，
+但你的出现
+带来了曾经从我这里失去的东西：
+重新生活的热情。
+
+也许对别人来说这听起来很简单，
+但对我来说，
+你是那个小小的理由
+让这颗心再次坚强。
+
+谢谢你，陈金萍，
+因为不知不觉中
+你已经成为了
+我的生命感到黯淡时的那道光。`,
+        },
+        {
+          num: 7,
+          titleID: "Semangat yang Kembali",
+          titleCN: "重燃的热情",
+          textID: `Dulu aku menjalani hari-hari
+hanya sekadar berjalan saja.
+Tanpa semangat,
+tanpa sesuatu yang benar-benar membuatku bertahan lama dalam bahagia.
+Semua terasa kosong,
+seperti aku hidup hanya karena harus hidup.
+
+Lalu aku mengenalmu.
+
+Awalnya biasa saja,
+hanya percakapan sederhana
+antara dua orang yang dipisahkan jarak.
+Namun perlahan,
+kehadiranmu mulai mengubah banyak hal di dalam diriku.
+
+Chen Jin Ping,
+semenjak ada kamu,
+aku mulai menemukan kembali semangat yang sempat hilang.
+Hari-hariku tak lagi terasa sepi seperti dulu.
+Bahkan hal kecil seperti menunggu pesan darimu
+sudah cukup membuatku bertahan melewati hari yang berat.
+
+Kau mungkin tidak pernah sadar,
+tetapi setiap kata yang kau kirim
+selalu berhasil membuat pikiranku lebih tenang.
+Dan setiap kali aku merasa lelah dengan dunia,
+aku selalu menemukan alasan untuk bangkit lagi
+setelah berbicara denganmu.
+
+Aku tidak tahu bagaimana caramu melakukannya.
+Namun kehadiranmu
+perlahan memperbaiki seseorang
+yang sebelumnya hampir kehilangan semangatnya sendiri.
+
+Terima kasih karena sudah hadir, Chen Jin Ping.
+Karena sejak mengenalmu,
+aku kembali percaya
+bahwa hidup masih memiliki banyak hal
+yang layak untuk dijalani.`,
+          textCN: `从前我过着每一天
+只是走过而已。
+没有热情，
+没有什么能让我真正长久地停留在快乐中。
+一切感觉空洞，
+就像我活着只是因为必须活着。
+
+然后我认识了你。
+
+一开始很普通，
+只是两个被距离隔开的人之间
+简单的对话。
+但渐渐地，
+你的出现开始改变我内心的许多事情。
+
+陈金萍，
+自从有了你，
+我开始重新找到那失去的热情。
+我的日子不再像以前那样孤独。
+甚至像等待你的消息这样的小事
+就足以让我撑过沉重的一天。
+
+你也许从来没有意识到，
+但你发送的每一个字
+总能让我的心更平静。
+每次我感到厌倦这个世界，
+我总能在和你说话之后
+找到再次站起来的理由。
+
+我不知道你是怎么做到的。
+但你的出现
+慢慢地修复了一个
+以前几乎失去自己热情的人。
+
+谢谢你的出现，陈金萍。
+因为自从认识你以来，
+我再次相信
+生活还有很多
+值得去经历的事情。`,
+        },
+        {
+          num: 8,
+          titleID: "Teman Terbaik",
+          titleCN: "最好的朋友",
+          textID: `Di antara banyak orang yang datang dan pergi,
+kau menjadi salah satu alasan
+mengapa aku masih percaya
+bahwa persahabatan tulus itu nyata.
+
+Chen Jin Ping,
+kau bukan hanya seseorang yang hadir untuk berbicara,
+tetapi juga seseorang
+yang selalu berhasil membuat hariku terasa lebih baik.
+Entah lewat perhatian kecilmu,
+candaan sederhana,
+atau caramu mendengarkan cerita-ceritaku
+yang mungkin sebenarnya melelahkan.
+
+Tanpa sadar,
+kau sudah menjadi teman terbaik yang pernah kumiliki.
+Seseorang yang selalu ingin kucari
+saat hariku terasa berat.
+Seseorang yang kehadirannya
+mampu membuat hati ini tenang.
+
+Dan diam-diam,
+aku selalu berharap satu hal sederhana:
+semoga aku juga memiliki tempat di pikiranmu,
+meski hanya sedikit.
+
+Aku berharap saat harimu sepi,
+kau pernah mengingatku.
+Saat sesuatu terjadi padamu,
+namaku pernah terlintas di benakmu.
+Karena bagiku,
+kau sudah menjadi bagian penting
+dalam hidup yang tak mudah kulupakan.
+
+Mungkin aku tidak selalu pandai menunjukkan
+betapa berharganya dirimu bagiku.
+Namun jika suatu hari kau bertanya
+siapa teman terbaik yang pernah hadir dalam hidupku,
+maka jawabannya adalah kamu,
+Chen Jin Ping.`,
+          textCN: `在许多来了又走的人当中，
+你成了我仍然相信
+真诚的友情是真实存在的
+原因之一。
+
+陈金萍，
+你不只是一个来说话的人，
+你也是
+那个总能让我的一天感觉更好的人。
+不管是通过你的小小关怀，
+简单的玩笑，
+还是你倾听我的故事的方式
+那些故事也许实际上很令人疲惫。
+
+不知不觉中，
+你已经成为我拥有过的最好的朋友。
+那个我在日子沉重时
+总想找的人。
+那个出现就能
+让我的心平静下来的人。
+
+悄悄地，
+我总是有一个简单的愿望：
+希望我在你的心里也有一席之地，
+哪怕只是一点点。
+
+我希望当你的日子寂寞时，
+你曾经想起过我。
+当有什么事发生在你身上，
+我的名字曾经在你脑海中闪过。
+因为对我来说，
+你已经成为生活中
+难以忘怀的重要一部分。
+
+也许我并不总是擅长表达
+你对我有多宝贵。
+但如果有一天你问我
+谁是出现在我生命中最好的朋友，
+那么答案就是你，
+陈金萍。`,
+        },
+        {
+          num: 9,
+          titleID: "Harapan yang Kusimpan",
+          titleCN: "我珍藏的希望",
+          textID: `Aku tidak tahu sejak kapan semua ini berubah,
+dari sekadar percakapan biasa
+menjadi seseorang yang begitu berarti dalam hidupku.
+Namun satu hal yang pasti,
+sekarang kau sudah menjadi teman terbaikku.
+
+Chen Jin Ping,
+kau adalah tempat di mana aku bisa bercerita
+tentang hal-hal yang bahkan sulit kupahami sendiri.
+Bersamamu,
+aku merasa didengar, dihargai,
+dan tidak sendirian menghadapi hari-hari yang berat.
+
+Kadang aku berpikir,
+betapa beruntungnya aku bisa mengenalmu.
+Karena tidak semua orang
+dipertemukan dengan seseorang
+yang mampu membuat hati merasa nyaman
+hanya lewat kata-kata sederhana.
+
+Dan di balik semua itu,
+ada satu harapan kecil yang selalu kusimpan diam-diam.
+Aku berharap aku juga berarti bagimu.
+Aku berharap namaku
+sesekali hadir di pikiranmu,
+seperti bagaimana namamu
+sering tinggal lama di pikiranku.
+
+Mungkin aku hanyalah satu orang kecil
+di antara banyak orang yang kau kenal.
+Tetapi bagiku,
+kau adalah seseorang
+yang sulit digantikan oleh siapa pun.
+
+Jika suatu hari nanti
+kau merasa dunia terlalu melelahkan,
+aku harap kau ingat
+bahwa ada seseorang di sini
+yang selalu menganggapmu
+sebagai teman terbaiknya.`,
+          textCN: `我不知道这一切是从什么时候改变的，
+从普通的对话
+变成了在我生命中如此重要的人。
+但有一件事是肯定的，
+现在你已经成为了我最好的朋友。
+
+陈金萍，
+你是那个我可以倾诉
+那些连我自己都难以理解的事情的地方。
+和你在一起，
+我感到被倾听，被重视，
+在面对沉重的日子时不那么孤单。
+
+有时我想，
+我多么幸运能认识你。
+因为不是所有人
+都能遇到
+能让心只通过简单的文字
+感到舒适的人。
+
+在这一切背后，
+有一个我一直悄悄珍藏的小小愿望。
+我希望我对你也有意义。
+我希望我的名字
+偶尔出现在你的脑海中，
+就像你的名字
+经常在我的脑海中停留一样。
+
+也许我只是
+你认识的许多人中的一个小人物。
+但对我来说，
+你是那个
+任何人都难以取代的人。
+
+如果有一天
+你觉得这个世界太令人疲惫，
+我希望你记得
+这里有一个人
+始终把你视为
+他最好的朋友。`,
+        },
+        {
+          num: 10,
+          titleID: "Persahabatan Jarak Jauh",
+          titleCN: "远距离的友情",
+          textID: `Ada banyak persahabatan yang dimulai dengan pertemuan,
+dengan tawa di tempat yang sama
+dan kenangan yang tercipta secara nyata.
+Namun pertemanan kita berbeda.
+Kita dipisahkan oleh jarak,
+oleh kota dan dunia yang tak bisa ditempuh dengan mudah.
+
+Chen Jin Ping,
+meski kita belum pernah benar-benar bertemu,
+aku merasa kau sudah menjadi bagian penting
+dalam hari-hariku.
+Aneh rasanya,
+bagaimana seseorang yang begitu jauh
+bisa terasa begitu dekat di hati.
+
+Kadang aku iri pada orang-orang
+yang bisa bertemu sahabatnya kapan saja.
+Sedangkan kita hanya bisa saling menyapa
+melalui layar dan pesan sederhana.
+Namun dari semua keterbatasan itu,
+persahabatan kita tetap bertahan.
+
+Jarak mungkin memisahkan langkah kita,
+tetapi tidak dengan cerita-cerita yang kita bagi.
+Karena setiap percakapan kecil,
+setiap perhatian sederhana,
+selalu berhasil membuat hubungan ini terasa nyata.
+
+Aku tidak tahu sampai kapan dunia
+akan tetap memisahkan kita seperti ini.
+Tetapi aku berharap,
+meski waktu terus berjalan
+dan jarak masih membentang luas,
+kita tetap menjadi dua orang
+yang saling mengingat satu sama lain.
+
+Sebab terkadang,
+persahabatan terindah
+bukan tentang seberapa sering bertemu,
+melainkan tentang siapa yang tetap tinggal
+meski dipisahkan oleh jarak yang jauh.`,
+          textCN: `有很多友情从相遇开始，
+在同一个地方的笑声
+和真实创造的回忆。
+但我们的友情不同。
+我们被距离隔开，
+被那些无法轻易穿越的城市和世界隔开。
+
+陈金萍，
+虽然我们从未真正见过面，
+我感觉你已经成为
+我日常生活中重要的一部分。
+感觉很奇怪，
+一个如此遥远的人
+怎么能在心中感觉如此近。
+
+有时我羡慕那些
+可以随时见到朋友的人。
+而我们只能通过
+屏幕和简单的消息互相打招呼。
+但在所有这些限制之中，
+我们的友情依然坚持着。
+
+距离也许隔开了我们的脚步，
+但没有隔开我们分享的故事。
+因为每一次小小的对话，
+每一次简单的关怀，
+总能让这段关系感觉真实。
+
+我不知道这个世界
+会把我们隔开多久。
+但我希望，
+即使时间不断流逝
+距离依然遥远，
+我们依然是
+彼此铭记的两个人。
+
+因为有时候，
+最美好的友情
+不在于相遇多少次，
+而在于谁留了下来
+即使被遥远的距离隔开。`,
+        },
+        {
+          num: 11,
+          titleID: "Jangan Pergi",
+          titleCN: "请不要离开",
+          textID: `Aku pernah memiliki banyak teman,
+banyak nama yang dulu terasa dekat
+dan pernah memenuhi hari-hariku.
+Kami tertawa bersama,
+bercerita tentang banyak hal,
+dan saling berjanji untuk tetap ada.
+
+Namun waktu berjalan begitu cepat.
+Satu per satu mereka pergi,
+entah karena kesibukan,
+perubahan,
+atau mungkin karena aku memang tak lagi berarti bagi mereka.
+Kini yang dulu terasa ramai
+perlahan berubah menjadi sepi.
+
+Kadang aku bertanya pada diri sendiri,
+mengapa orang-orang mudah datang
+lalu pergi begitu saja?
+Mengapa hubungan yang dulu terasa kuat
+akhirnya hanya menjadi kenangan?
+
+Lalu aku mengenalmu, Chen Jin Ping.
+Dan untuk pertama kalinya setelah sekian lama,
+aku kembali takut kehilangan seseorang.
+
+Aku tidak ingin kau menjadi seperti mereka,
+yang perlahan menghilang tanpa kabar
+dan meninggalkan jarak yang tak bisa diperbaiki lagi.
+Aku berharap kau tetap ada,
+tetap menjadi seseorang
+yang menemani langkah kecilku dari jauh.
+
+Karena aku masih memiliki banyak mimpi
+yang ingin kuraih.
+Masih ada cita-cita besar
+yang sedang kuperjuangkan meski terasa berat.
+Dan diam-diam,
+aku berharap saat hari keberhasilanku tiba nanti,
+kau masih ada di sana.
+
+Aku ingin bisa berkata,
+"lihat, aku berhasil,"
+kepada seseorang
+yang pernah menemaniku bertahan
+di masa-masa sulitku.
+
+Jadi jika suatu hari kau lelah denganku,
+aku hanya berharap satu hal sederhana:
+jangan pergi seperti mereka.
+Tetaplah tinggal,
+setidaknya sampai aku berhasil meraih
+semua impian yang sedang kuperjuangkan sekarang.`,
+          textCN: `我曾经有过很多朋友，
+很多曾经感觉很近的名字
+曾经充满了我的日子。
+我们一起笑，
+分享很多事情，
+并相互承诺会一直在。
+
+但时间走得很快。
+他们一个接一个地离开，
+不管是因为忙碌，
+改变，
+还是也许因为我对他们来说不再重要。
+曾经感觉热闹的
+慢慢变得寂寞。
+
+有时我问自己，
+为什么人们那么容易来了
+然后就这样走了？
+为什么曾经感觉牢固的关系
+最终只变成了回忆？
+
+然后我认识了你，陈金萍。
+在很长时间之后第一次，
+我再次害怕失去一个人。
+
+我不想让你变成他们那样，
+慢慢消失不带任何消息
+留下一段无法修复的距离。
+我希望你还在，
+依然成为那个
+从远处陪伴我小小脚步的人。
+
+因为我还有很多梦想
+想要实现。
+还有很大的志向
+我正在为之奋斗，即使感觉很沉重。
+悄悄地，
+我希望当我成功的那一天来临时，
+你还在那里。
+
+我想能够说，
+"看，我成功了，"
+对那个曾经陪伴我撑过
+艰难时期的人说。
+
+所以如果有一天你对我感到疲倦，
+我只有一个简单的愿望：
+不要像他们那样离开。
+请留下来，
+至少等到我实现
+所有我现在正在为之奋斗的梦想。`,
+        },
+        {
+          num: 12,
+          titleID: "Mengapa Namamu Selalu Ada",
+          titleCN: "为何你的名字总是出现",
+          textID: `Aku menulis begitu banyak puisi tentangmu,
+dan mungkin kau akan bertanya,
+mengapa namamu terus muncul
+di setiap kata yang kutulis.
+
+Jawabannya sederhana.
+Karena tanpa kusadari,
+kau selalu ada di pikiranku.
+
+Chen Jin Ping,
+setiap bait yang lahir malam demi malam
+adalah bukti
+bahwa namamu tak pernah benar-benar pergi dari kepalaku.
+Aku menuliskanmu
+dalam rindu,
+dalam cerita,
+dalam semua perasaan
+yang sulit kujelaskan dengan cara biasa.
+
+Mungkin bagi orang lain,
+ini hanyalah sekumpulan puisi sederhana.
+Namun bagiku,
+setiap kalimat adalah jejak
+tentang seseorang
+yang berhasil tinggal begitu lama di pikiranku.
+
+Kadang aku bahkan tidak berniat menulis tentangmu.
+Tetapi pada akhirnya,
+namamu kembali hadir di antara kata-kata,
+seolah pikiranku selalu menemukan jalan
+untuk kembali kepadamu.
+
+Dan mungkin itu alasan
+mengapa puisi-puisi ini terus tercipta.
+Karena ada seseorang di sana
+yang diam-diam menjadi bagian penting
+dari isi kepalaku setiap hari.
+
+Jadi jika suatu saat kau membaca semua ini,
+aku harap kau mengerti satu hal:
+aku tidak akan mampu menulis sebanyak ini
+jika namamu bukan seseorang
+yang terus hidup di dalam pikiranku.`,
+          textCN: `我写了那么多关于你的诗，
+也许你会问，
+为什么你的名字不断出现
+在我写的每一个字里。
+
+答案很简单。
+因为不知不觉中，
+你总是在我的脑海里。
+
+陈金萍，
+每一个夜复一夜诞生的诗句
+都是证明
+你的名字从未真正离开我的脑海。
+我把你写进了
+思念中，
+故事中，
+所有那些
+难以用普通方式表达的感情中。
+
+也许对别人来说，
+这只是一些简单的诗。
+但对我来说，
+每一句话都是关于
+一个成功地在我脑海中
+停留了那么久的人的足迹。
+
+有时我甚至没有打算写关于你的事。
+但最终，
+你的名字又出现在文字之间，
+就好像我的思绪总能找到
+回到你身边的路。
+
+也许这就是
+为什么这些诗不断被创作的原因。
+因为那里有一个人
+悄悄地成为了
+每天我脑海内容的重要部分。
+
+所以如果有一天你读到这一切，
+我希望你能理解一件事：
+如果你的名字不是
+那个一直活在我脑海中的人，
+我是不可能写出这么多的。`,
+        },
+      ];
+
+      // ====================== ROBOT MESSAGES ======================
+      const robotMessages = [
+        "大家好，我是Rohid的助理，被安排负责这个网站，欢迎陈金萍 🤖✨",
+        "这是一份机密文件，请勿分享！🔒 仅供您本人查看……",
+      ];
+      let robotMsgIndex = 0;
+
+      // ====================== PARTICLES ======================
+      (function initParticles() {
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+        let w,
+          h,
+          particles = [];
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        for (let i = 0; i < 40; i++) {
+          particles.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2 + 0.5,
+            speed: Math.random() * 0.5 + 0.2,
+            opacity: Math.random() * 0.4 + 0.1,
+            color: Math.random() > 0.5 ? "#8a8a2a" : "#4a7a5a",
+          });
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          particles.forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.opacity;
+            ctx.fill();
+            p.y -= p.speed;
+            if (p.y < -10) {
+              p.y = h + 10;
+              p.x = Math.random() * w;
+            }
+          });
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(draw);
+        }
+        draw();
+      })();
+
+      // ====================== GATE LOGIC ======================
+      function handleYes() {
+        document.getElementById("gate").style.display = "none";
+        startCountdown();
+      }
+
+      function handleNo() {
+        document.getElementById("gate").style.display = "none";
+        const ws = document.getElementById("wrong-screen");
+        ws.style.display = "flex";
+      }
+
+      // ====================== COUNTDOWN ======================
+      function startCountdown() {
+        const cd = document.getElementById("countdown");
+        cd.style.display = "flex";
+        let count = 5;
+
+        function tick() {
+          const numEl = document.getElementById("countdown-num");
+          numEl.textContent = count;
+          numEl.style.animation = "none";
+          void numEl.offsetWidth;
+          numEl.style.animation = "countdown-pulse 1s ease-in-out";
+
+          // Ring animation
+          const ring = document.getElementById("countdown-ring");
+          ring.style.animation = "none";
+          void ring.offsetWidth;
+          ring.style.animation = "ring-expand 1s ease-out";
+
+          count--;
+          if (count > 0) {
+            setTimeout(tick, 1000);
+          } else {
+            setTimeout(() => {
+              cd.style.display = "none";
+              showRobot();
+            }, 1000);
+          }
+        }
+        tick();
+      }
+
+      // ====================== ROBOT ======================
+      function showRobot() {
+        document.getElementById("main-app").style.display = "block";
+        renderPoems();
+
+        const overlay = document.getElementById("robot-overlay");
+        overlay.style.display = "flex";
+        typeRobotText(robotMessages[0]);
+      }
+
+      function typeRobotText(text) {
+        const el = document.getElementById("robot-text");
+        el.textContent = "";
+        let i = 0;
+        const interval = setInterval(() => {
+          el.textContent += text[i];
+          i++;
+          if (i >= text.length) clearInterval(interval);
+        }, 30);
+      }
+
+      function nextRobotMsg() {
+        robotMsgIndex++;
+        if (robotMsgIndex < robotMessages.length) {
+          typeRobotText(robotMessages[robotMsgIndex]);
+          if (robotMsgIndex === robotMessages.length - 1) {
+            document.querySelector(".robot-btn:not(.close-btn)").style.display =
+              "none";
+          }
+        }
+      }
+
+      function closeRobot() {
+        const overlay = document.getElementById("robot-overlay");
+        overlay.style.animation = "none";
+        overlay.style.transition = "opacity 0.4s ease";
+        overlay.style.opacity = "0";
+        setTimeout(() => {
+          overlay.style.display = "none";
+          overlay.style.opacity = "1";
+        }, 400);
+      }
+
+      // ====================== RENDER POEMS ======================
+      function renderPoems() {
+        const grid = document.getElementById("poems-grid");
+        grid.innerHTML = "";
+
+        poems.forEach((poem, idx) => {
+          const card = document.createElement("div");
+          card.className = "poem-card sketchy-card";
+          card.style.animationDelay = idx * 0.08 + "s";
+          card.innerHTML = `
+      <div class="card-number">诗 ${String(poem.num).padStart(2, "0")}</div>
+      <div class="card-chinese-num">${CHINESE_NUMERALS[idx]}</div>
+      <div class="card-title">${poem.titleCN}</div>
+      <div class="card-preview">${poem.textCN.substring(0, 80)}...</div>
+      <div class="card-footer">
+        <div class="card-read">读诗</div>
+        <div class="card-arrow">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 6H10M7 3L10 6L7 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    `;
+          card.addEventListener("click", () => openBook(poem, idx));
+          grid.appendChild(card);
+        });
+      }
+
+      // ====================== BOOK ======================
+      function openBook(poem, idx) {
+        document.getElementById("book-title-cn").textContent = poem.titleCN;
+        document.getElementById("book-text-cn").textContent = poem.textCN;
+        document.getElementById("book-title-id").textContent = poem.titleID;
+        document.getElementById("book-text-id").textContent = poem.textID;
+        document.getElementById("page-left").textContent = String(idx * 2 + 1);
+        document.getElementById("page-right").textContent = String(idx * 2 + 2);
+
+        const modal = document.getElementById("book-modal");
+        modal.style.display = "flex";
+
+        // Reset animation
+        const wrapper = document.querySelector(".book-wrapper");
+        wrapper.style.animation = "none";
+        void wrapper.offsetWidth;
+        wrapper.style.animation =
+          "book-open 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)";
+      }
+
+      function closeBook(e) {
+        if (e.target === document.getElementById("book-modal")) {
+          document.getElementById("book-modal").style.display = "none";
+        }
+      }
+      function closeBookBtn() {
+        document.getElementById("book-modal").style.display = "none";
+      }
+
+      // ESC to close
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("book-modal").style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>
